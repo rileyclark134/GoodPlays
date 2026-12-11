@@ -1,0 +1,669 @@
+<title>GoodPlays</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday hobby app with game-night energy
+   IDEA a console shelf: every game is a cartridge, each page wears one console maker's colour (PlayStation blue, Xbox green, Nintendo red)
+   PICTURE the newest rating as a big cartridge in a coloured band, then a shelf of rated cartridges
+   COLOUR white / near-black ground, Nintendo red #E60012, Xbox green #107C10, PlayStation blue #0070D1 + #003791
+   TYPE Chakra Petch display + Nunito Sans text
+   LAYOUT laptop: header + tabs, page band, filters, card grid; phone: compact header, bottom tab bar with a centre rate button, sheets that rise from the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1014);--ink:light-dark(#121418,#f1f3f6);--muted:light-dark(#5b6270,#9aa3b0);--line:light-dark(#e2e5ea,#2a2e38);--panel:light-dark(#f3f5f8,#181b22);--red:#E60012;--green:#107C10;--blue:#0070D1;--navy:#003791;--star:#f5b301;--accent:var(--blue);--band:#003791}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body[data-page=want]{--accent:var(--green);--band:#0b5a0b}
+body[data-page=mine]{--accent:var(--red);--band:#b8000e}
+h1,h2,h3,.disp{font-family:"Chakra Petch","Nunito Sans",sans-serif;letter-spacing:-.01em;line-height:1.08;margin:0}
+.wrap{max-width:1240px;margin:0 auto}
+.gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.stripe{height:6px;background:linear-gradient(90deg,var(--red) 0 33.3%,var(--green) 33.3% 66.6%,var(--blue) 66.6%)}
+header{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.hbar{display:flex;align-items:center;gap:10px 16px;padding-block:12px}
+.logo{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:700;text-decoration:none;color:var(--ink);margin-right:auto}
+.pad{display:grid;grid-template-columns:repeat(3,9px);gap:3px}.pad i{width:9px;height:9px;border-radius:50%}
+.topnav{display:flex;gap:4px;margin-right:auto}
+.topnav a{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--muted);font-weight:800;white-space:nowrap;border-bottom:3px solid transparent}
+.topnav a:hover{color:var(--ink);background:var(--panel)}
+.topnav a.on{color:var(--ink);border-bottom-color:var(--c)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+input[type=checkbox],input[type=radio]{width:auto;accent-color:var(--accent)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+button,.btn{font:inherit;font-weight:800;cursor:pointer;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 14px;min-height:44px;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--ink)}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+button.pri:hover{filter:brightness(1.1)}
+button.sm{min-height:38px;padding:5px 12px;font-size:14px}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,a:focus-visible,.btn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.pill{min-height:30px;padding:3px 11px;font-size:13px;border-radius:99px;border:0;background:var(--panel);color:var(--muted);white-space:nowrap}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.live{background:color-mix(in srgb,var(--green) 16%,var(--bg));color:light-dark(#0b5a0b,#5fd35f)}
+.pill.off{background:color-mix(in srgb,var(--star) 22%,var(--bg));color:light-dark(#6b4a00,#ffd36b)}
+.me{min-height:36px;padding:4px 12px;font-size:14px;border-radius:99px}
+.band{background:var(--band);color:#fff;padding-block:clamp(24px,4vw,48px)}
+.hero{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero.split{grid-template-columns:minmax(0,1fr) minmax(200px,340px)}
+.hero.solo{grid-template-columns:minmax(0,1fr)}
+.hero h1{font-size:clamp(32px,5vw,50px)}
+.hero p{max-width:60ch;margin:.6em 0 0;font-size:17px}
+.hero .meta{opacity:.85;font-size:15px;margin-top:10px}
+.hero .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.hero button{background:#fff;color:#111;border-color:#fff}
+.hero button.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.bigstars .stars{font-size:26px}
+.kick{font-weight:800;font-size:15px;opacity:.9;margin-bottom:8px}
+.cart{aspect-ratio:3/4;border-radius:12px 12px 8px 8px;position:relative;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:10%;box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,255,255,.12)}
+.cart::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 6px,transparent 6px 14px);pointer-events:none}
+.cart::after{content:"";position:absolute;top:0;left:30%;right:30%;height:5%;background:rgba(0,0,0,.28);border-radius:0 0 6px 6px}
+.cart .ct{font-family:"Chakra Petch",sans-serif;font-weight:700;line-height:1.02;position:relative;overflow-wrap:anywhere}
+.cart .cs{display:flex;flex-wrap:wrap;gap:3px;position:relative}
+.cart .cs span{font-size:10px;font-weight:800;background:rgba(0,0,0,.35);padding:1px 5px;border-radius:4px}
+.cart .mono{position:absolute;right:-6%;bottom:12%;font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:420%;opacity:.16;line-height:1}
+.hero .cart .ct{font-size:clamp(20px,2.4vw,28px)}
+main{padding-block:24px 56px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:22px}
+.chip{border-radius:99px;min-height:38px;padding:5px 14px;font-size:14px;flex:none}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--muted))}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filters select{width:auto;flex:none;padding:6px 12px;border-radius:99px;min-height:38px}
+.sechead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:14px}
+.sechead h2{font-size:26px}
+.count{color:var(--muted);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.card{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.card .cart{padding:9px;align-self:start}.card .cart .ct{font-size:13px}.card .cart .cs{display:none}.card .cart .mono{font-size:300%}
+.card h3{font-size:19px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tag{font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.tag.wait{background:color-mix(in srgb,var(--star) 25%,var(--bg))}
+.stars{color:var(--star);letter-spacing:1px;font-size:17px;white-space:nowrap}.stars b{color:var(--line);font-weight:400}
+.note{font-size:15px;margin:4px 0 0}
+.by{font-size:13px;color:var(--muted);margin-top:6px}
+.cardacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:36px 20px;text-align:center;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.6fr);gap:12px;margin-bottom:24px}
+.stat{background:var(--panel);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-family:"Chakra Petch",sans-serif;font-size:32px;line-height:1.1}
+.stat span{font-size:14px;color:var(--muted)}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:6.8em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:14px}
+.bar div{height:12px;border-radius:4px;background:var(--c)}
+.bar span:last-child{text-align:right}
+.band .bars .bar span{color:#fff}
+dialog{border:none;border-radius:16px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--bg);color:var(--ink);overscroll-behavior:contain}
+dialog::backdrop{background:rgba(5,8,15,.6)}
+.dlg{padding:22px;display:grid;gap:14px}
+.dlg h2{font-size:28px}
+.grab{display:none}
+label.f,.f{display:grid;gap:5px;font-weight:800;font-size:14px}
+.sugg{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:-6px}
+.sugg button{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);font-weight:600;align-items:center;padding:8px 10px;justify-content:stretch}
+.sugg button:last-child{border-bottom:0}
+.sugg button:hover{background:var(--panel)}
+.sugg .cart{padding:3px;border-radius:4px}.sugg .cart *{display:none}
+.sugg small{display:block;color:var(--muted);font-weight:400}
+.picked{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border-radius:12px;padding:10px}
+.picked .cart{padding:4px}.picked .cart *{display:none}
+.starin{display:flex;gap:2px}
+.starin button{border:0;background:none;font-size:38px;line-height:1;padding:0 4px;min-height:48px;min-width:48px;color:var(--line)}
+.starin button.lit{color:var(--star)}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:99px;padding:7px 12px;font-weight:600;font-size:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dacts{display:flex;justify-content:flex-end;gap:8px}
+.err{color:var(--red);font-weight:800;font-size:14px}
+.err:empty{display:none}
+.setsec{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px}
+.setsec h3{font-size:19px}
+.setsec p{margin:0;font-size:15px;color:var(--muted)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg label{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:800;font-size:15px;cursor:pointer}
+.seg label:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--bg))}
+.seg small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.seg input{margin-top:4px}
+.rowbtns{display:flex;flex-wrap:wrap;gap:8px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:800;z-index:20;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+footer{border-top:1px solid var(--line);padding-block:20px;color:var(--muted);font-size:14px}
+.tabbar{display:none}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:rise .2s ease-out}@keyframes rise{from{transform:translateY(24px);opacity:0}}}
+@media(hover:hover){.card{transition:transform .15s}.card:hover{transform:translateY(-2px)}}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stats .wide{grid-column:1/-1}}
+@media(max-width:720px){
+  .topnav,#rateBtn,.me,footer{display:none}
+  .hbar{padding-block:10px}
+  .logo{font-size:22px}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:4px max(6px,env(safe-area-inset-left,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-right,0px))}
+  .tabbar a,.tabbar .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:800;color:var(--muted);text-decoration:none;border:0;background:none;padding:6px 0;min-height:54px;border-radius:10px}
+  .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+  .tabbar a.on{color:var(--ink)}
+  .tabbar a.on svg{stroke:var(--c);fill:color-mix(in srgb,var(--c) 25%,transparent)}
+  .tabbar .fab{justify-self:center;width:58px;height:58px;border-radius:18px;background:var(--accent);border:0;color:#fff;font-size:34px;font-weight:600;line-height:1;margin-bottom:6px;padding:0;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+  main{padding-block:18px calc(100px + env(safe-area-inset-bottom,0px))}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .band{padding-block:18px 22px}
+  .hero{grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:start}
+  .hero.split,.hero.solo{grid-template-columns:minmax(0,1fr)}
+  .hero h1{font-size:26px}
+  .hero p{font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .hero .meta{font-size:13px}
+  .hero .acts{margin-top:12px;gap:8px}
+  .hero .acts button{flex:1 1 auto}
+  .hero .cart .ct{font-size:13px}.hero .cart .cs{display:none}
+  .bigstars .stars{font-size:22px}
+  .kick{font-size:13px;margin-bottom:4px}
+  .filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);padding-bottom:4px;scrollbar-width:none;margin-bottom:16px}
+  .filters::-webkit-scrollbar{display:none}
+  .sechead h2{font-size:22px}
+  .count{font-size:13px}
+  .card{grid-template-columns:72px minmax(0,1fr);padding:12px;gap:12px}
+  .card h3{font-size:17px}
+  .stat{padding:12px}
+  .stat b{font-size:26px}
+  .stat span{font-size:13px}
+  dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:94dvh}
+  .dlg{padding:8px 16px calc(14px + env(safe-area-inset-bottom,0px));gap:12px}
+  .grab{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:2px auto 4px}
+  .dlg h2{font-size:24px}
+  .dacts{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom,0px));background:var(--bg);padding-block:10px calc(14px + env(safe-area-inset-bottom,0px));margin-bottom:calc(-14px - env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+  .dacts button{flex:1}
+  .seg{grid-template-columns:1fr}
+  @media(prefers-reduced-motion:no-preference){dialog[open]{animation:sheet .22s ease-out}@keyframes sheet{from{transform:translateY(40%)}}}
+}
+@media(max-width:400px){.row2{grid-template-columns:1fr}.stats{gap:8px}.stat b{font-size:22px}}
+</style>
+
+<div class="stripe"></div>
+<header class="gut"><div class="wrap hbar">
+  <a class="logo disp" href="#discover"><span class="pad"><i style="background:var(--red)"></i><i style="background:var(--green)"></i><i style="background:var(--blue)"></i></span>GoodPlays</a>
+  <nav class="topnav" id="topnav">
+    <a href="#discover" style="--c:var(--blue)">Discover</a>
+    <a href="#want" style="--c:var(--green)">Want to Play</a>
+    <a href="#mine" style="--c:var(--red)">My Reviews</a>
+  </nav>
+  <button class="pill" id="pill" data-settings>On this phone</button>
+  <button class="me" id="me" data-settings>@player_one</button>
+  <button class="pri" id="rateBtn" data-rateany>Rate a game</button>
+</div></header>
+
+<section class="band gut"><div class="wrap" id="band"></div></section>
+<main class="gut"><div class="wrap" id="view"></div></main>
+<footer class="gut"><div class="wrap">GoodPlays · rate it, save it, share it. <span id="srcnote"></span></div></footer>
+
+<nav class="tabbar" id="tabbar" aria-label="Sections">
+  <a href="#discover" style="--c:var(--blue)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Discover</a>
+  <a href="#want" style="--c:var(--green)"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg>Want</a>
+  <button class="fab" data-rateany aria-label="Rate a game">+</button>
+  <a href="#mine" style="--c:var(--red)"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Mine</a>
+  <button class="tb" data-settings><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></svg>Settings</button>
+</nav>
+
+<dialog id="dlg"><form class="dlg" id="form" novalidate>
+  <span class="grab"></span>
+  <h2 id="dTitle">Rate a game</h2>
+  <label class="f" for="q">Game <input id="q" type="search" placeholder="Search the game database…" autocomplete="off" enterkeyhint="search"></label>
+  <div id="sugg"></div>
+  <div id="picked" hidden></div>
+  <div id="newGame" hidden>
+    <div class="row2">
+      <label class="f" for="ngGenre">Genre <select id="ngGenre"></select></label>
+      <label class="f" for="ngYear">Release year <input id="ngYear" inputmode="numeric" placeholder="2025"></label>
+    </div>
+    <div class="f" style="margin-top:12px">Available on<div class="checks" id="ngSys"></div></div>
+  </div>
+  <div class="row2">
+    <label class="f" for="plat"><span id="platLbl">System you played on</span> <select id="plat"></select></label>
+    <label class="f" for="hours" id="hoursWrap">Hours played <input id="hours" inputmode="numeric" placeholder="e.g. 40"></label>
+  </div>
+  <div class="f" id="ratingWrap">Your rating<div class="starin" id="starin"></div></div>
+  <label class="f" for="notes"><span id="notesLbl">Review notes</span> <textarea id="notes" rows="4" placeholder="What stuck with you? Best moment, gripes, who it's for…"></textarea></label>
+  <div class="err" id="err"></div>
+  <div class="dacts"><button type="button" data-close>Cancel</button><button class="pri" id="submit">Post review</button></div>
+</form></dialog>
+
+<dialog id="setDlg"><form class="dlg" id="setForm" novalidate>
+  <span class="grab"></span>
+  <h2>Settings</h2>
+  <label class="f" for="player">Your player name <input id="player" autocomplete="nickname" maxlength="30" autocapitalize="off"></label>
+  <section class="setsec">
+    <h3>Where your data is saved</h3>
+    <div class="seg">
+      <label><input type="radio" name="mode" value="local" id="modeLocal"><span>On this phone<small>Private to this device. No account needed.</small></span></label>
+      <label><input type="radio" name="mode" value="supabase" id="modeSb"><span>Supabase + this phone<small>Shared with other players, kept on the phone for offline use.</small></span></label>
+    </div>
+    <div id="sbFields" class="f" style="gap:10px">
+      <label class="f" for="sbUrl">Project URL <input id="sbUrl" placeholder="https://abcd1234.supabase.co" autocapitalize="off" inputmode="url"></label>
+      <label class="f" for="sbKey">Anon public key <input id="sbKey" placeholder="eyJhbGciOi…" autocapitalize="off"></label>
+    </div>
+    <p id="storeInfo"></p>
+  </section>
+  <section class="setsec" id="backupSec">
+    <h3>Backup</h3>
+    <p>Save your reviews and Want to Play list as a file on your phone, or restore them from one.</p>
+    <div class="rowbtns"><button type="button" id="exportBtn">Save backup file</button><label class="btn" for="importFile">Restore from file</label><input type="file" id="importFile" class="vh" accept="application/json,.json"></div>
+  </section>
+  <section class="setsec" id="installSec">
+    <h3>Put it on your home screen</h3>
+    <p id="installInfo"></p>
+    <div class="rowbtns"><button type="button" class="pri" id="installBtn" hidden>Install GoodPlays</button></div>
+  </section>
+  <section class="setsec" id="sampleSec">
+    <h3>Sample data</h3>
+    <p>The example players and reviews are only on this device. Remove them when you're ready to start fresh.</p>
+    <div class="rowbtns"><button type="button" id="clearSample">Remove sample reviews</button></div>
+  </section>
+  <div class="err" id="setErr"></div>
+  <div class="dacts"><button type="button" data-close>Close</button><button class="pri">Save</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+/* ---- Paste your Supabase details here when you host the app (or use Settings in the app) ---- */
+const SUPABASE_URL = '';
+const SUPABASE_ANON_KEY = '';
+
+const SYSTEMS=['PC','Xbox','Switch','PlayStation','VR'];
+const SYS_C={PC:'#5a6270',Xbox:'#107C10',Switch:'#E60012',PlayStation:'#0070D1',VR:'#7b3fe4'};
+const GENRES=['Action','Adventure','RPG','Shooter','Platformer','Puzzle','Racing','Sports','Strategy','Simulation','Horror','Fighting','Rhythm','Party'];
+const PALS=[['#E60012','#7a0009'],['#107C10','#053d05'],['#0070D1','#003791'],['#003791','#0b1a4a'],['#FF4554','#b8000e'],['#00A3E0','#003791'],['#2f9e2f','#0b4d0b'],['#7b3fe4','#2a1470']];
+
+/*SEED*/
+const SEED=[
+["Elden Ring","RPG",["PC","Xbox","PlayStation"],2022],
+["The Legend of Zelda: Tears of the Kingdom","Adventure",["Switch"],2023],
+["Baldur's Gate 3","RPG",["PC","PlayStation","Xbox"],2023],
+["Halo Infinite","Shooter",["PC","Xbox"],2021],
+["Forza Horizon 5","Racing",["PC","Xbox","PlayStation"],2021],
+["Starfield","RPG",["PC","Xbox"],2023],
+["Marvel's Spider-Man 2","Action",["PlayStation","PC"],2023],
+["God of War Ragnarök","Action",["PlayStation","PC"],2022],
+["Astro Bot","Platformer",["PlayStation"],2024],
+["Super Mario Bros. Wonder","Platformer",["Switch"],2023],
+["Mario Kart 8 Deluxe","Racing",["Switch"],2017],
+["Mario Kart World","Racing",["Switch"],2025],
+["Donkey Kong Bananza","Platformer",["Switch"],2025],
+["Animal Crossing: New Horizons","Simulation",["Switch"],2020],
+["Super Smash Bros. Ultimate","Fighting",["Switch"],2018],
+["Metroid Prime 4: Beyond","Action",["Switch"],2025],
+["Hollow Knight: Silksong","Platformer",["PC","Switch","Xbox","PlayStation"],2025],
+["Hades II","Action",["PC","Switch"],2025],
+["Hades","Action",["PC","Switch","Xbox","PlayStation"],2020],
+["Stardew Valley","Simulation",["PC","Switch","Xbox","PlayStation"],2016],
+["Cyberpunk 2077","RPG",["PC","Xbox","PlayStation"],2020],
+["Red Dead Redemption 2","Adventure",["PC","Xbox","PlayStation"],2018],
+["Minecraft","Simulation",["PC","Xbox","PlayStation","Switch"],2011],
+["Fortnite","Shooter",["PC","Xbox","PlayStation","Switch"],2017],
+["Call of Duty: Black Ops 6","Shooter",["PC","Xbox","PlayStation"],2024],
+["EA Sports FC 25","Sports",["PC","Xbox","PlayStation","Switch"],2024],
+["Street Fighter 6","Fighting",["PC","Xbox","PlayStation"],2023],
+["Resident Evil 4","Horror",["PC","Xbox","PlayStation","VR"],2023],
+["Half-Life: Alyx","Shooter",["VR","PC"],2020],
+["Beat Saber","Rhythm",["VR"],2019],
+["Batman: Arkham Shadow","Action",["VR"],2024],
+["Asgard's Wrath 2","RPG",["VR"],2023],
+["Microsoft Flight Simulator 2024","Simulation",["PC","Xbox"],2024],
+["Sea of Thieves","Adventure",["PC","Xbox","PlayStation"],2018],
+["Indiana Jones and the Great Circle","Adventure",["PC","Xbox","PlayStation"],2024],
+["Ghost of Tsushima","Action",["PlayStation","PC"],2020],
+["Ghost of Yōtei","Action",["PlayStation"],2025],
+["Final Fantasy VII Rebirth","RPG",["PlayStation","PC"],2024],
+["Balatro","Strategy",["PC","Switch","Xbox","PlayStation"],2024],
+["Sid Meier's Civilization VII","Strategy",["PC","Xbox","PlayStation","Switch"],2025],
+["Clair Obscur: Expedition 33","RPG",["PC","Xbox","PlayStation"],2025],
+["Split Fiction","Adventure",["PC","Xbox","PlayStation"],2025],
+["Overcooked! 2","Party",["PC","Switch","Xbox","PlayStation"],2018],
+["Tetris Effect: Connected","Puzzle",["PC","Xbox","Switch","PlayStation","VR"],2020],
+["Portal 2","Puzzle",["PC"],2011]
+];
+/*END*/
+
+const H=3600e3,DAY=24*H;
+const DEMO_REVIEWS=[
+["pixelpaz","Clair Obscur: Expedition 33","PlayStation",5,"The parry system finally clicked in act 2. The soundtrack lives in my head now.",62,2*H],
+["kaito.plays","Mario Kart World","Switch",4,"Free roam is chill but Knockout Tour is the real game. Online lobbies fill fast.",30,5*H],
+["ms_moss","Hollow Knight: Silksong","PC",5,"Harder than the first one. Hornet's moveset makes every boss feel like a dance.",41,9*H],
+["dadgamer88","Forza Horizon 5","Xbox",4,"Perfect couch game with the kids. The Mexico map is still gorgeous.",120,26*H],
+["vr_vee","Half-Life: Alyx","VR",5,"Still the best thing in VR. The Jeff chapter is pure terror.",14,30*H],
+["lumen","Balatro","Switch",4,"'One more run' turns into 2am. The plasma deck is cursed.",55,2*DAY],
+["quinn_qs","Astro Bot","PlayStation",5,"Pure joy. Every level is a brand new toy to play with.",18,3*DAY],
+["tankfrank","Halo Infinite","Xbox",3,"Multiplayer feels great. The open-world campaign is thin.",25,3*DAY+5*H],
+["pixelpaz","Beat Saber","VR",4,"The only workout I actually stick with.",70,4*DAY],
+["ms_moss","Stardew Valley","PC",5,"Year 3 and I'm still finding new stuff.",210,5*DAY],
+["kaito.plays","Street Fighter 6","PlayStation",4,"Modern controls let me play with friends who don't do motion inputs.",44,6*DAY],
+["lumen","Donkey Kong Bananza","Switch",4,"Smashing everything never gets old. The camera fights back sometimes.",22,7*DAY],
+["player_one","Baldur's Gate 3","PC",5,"Did a Dark Urge run. Choices actually matter.",140,10*DAY],
+["player_one","Elden Ring","PlayStation",4,"Malenia took 40 tries. Worth it.",95,20*DAY],
+["player_one","Super Mario Bros. Wonder","Switch",4,"Wonder Flowers are wild. Great co-op with my partner.",16,30*DAY]];
+const DEMO_WANT=[["Ghost of Yōtei","PlayStation","Loved Tsushima, need this next."],["Hades II","Switch",""],["Metroid Prime 4: Beyond","Switch","Waiting for a sale?"],["Split Fiction","PC","Co-op with Sam."]];
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const hash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
+const ago=t=>{const d=(Date.now()-new Date(t))/1000;if(d<3600)return Math.max(1,Math.round(d/60))+'m ago';if(d<86400)return Math.round(d/3600)+'h ago';if(d<86400*30)return Math.round(d/86400)+'d ago';return new Date(t).toLocaleDateString()};
+const uuid=()=>{try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})};
+const nowISO=()=>new Date().toISOString();
+let framed=true;try{framed=window.self!==window.top}catch(e){}
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const iOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+
+/* ---------- storage: everything lives on the device; Supabase (if set up) syncs it ---------- */
+const cfg=load('gp-supabase',null)||{url:SUPABASE_URL,key:SUPABASE_ANON_KEY};
+const wantLive=!!(cfg.url&&cfg.key),live=wantLive&&!!window.supabase;
+const SB=live?window.supabase.createClient(cfg.url,cfg.key):null;
+const KEY=live?'gp-cache-v2':'gp-local-v2';
+function seedLocal(){
+  const old=load('gp-demo-v1',null);
+  if(old&&Array.isArray(old.games)){const mark=x=>({...x,sample:/^[rw]\d+$/.test(x.id)});return{games:old.games,reviews:(old.reviews||[]).map(mark),want:(old.want||[]).map(mark),queue:[]}}
+  const now=Date.now(),games=SEED.map(([title,genre,platforms,release_year])=>({id:uuid(),title,genre,platforms,release_year}));
+  const gid=t=>games.find(g=>g.title===t).id;
+  return{games,queue:[],
+    reviews:DEMO_REVIEWS.map(([player,t,platform,rating,notes,hours,off])=>({id:uuid(),player,game_id:gid(t),platform,rating,notes,hours,created_at:new Date(now-off).toISOString(),sample:true})),
+    want:DEMO_WANT.map(([t,platform,note],i)=>({id:uuid(),player:'player_one',game_id:gid(t),platform,note,created_at:new Date(now-i*DAY).toISOString(),sample:true}))};
+}
+let D=load(KEY,null)||(live?{games:[],reviews:[],want:[],queue:[],syncedAt:null}:seedLocal());
+D.queue=D.queue||[];
+let warned=false;
+const persist=()=>{if(!save(KEY,D)&&!warned){warned=true;toast("Couldn't save on this device. Storage may be full or blocked.")}};
+persist();
+let guarded=false;
+const protect=()=>{try{navigator.storage?.persist?.().then(ok=>{guarded=ok}).catch(()=>{})}catch(e){}};
+try{navigator.storage?.persisted?.().then(ok=>{guarded=ok}).catch(()=>{})}catch(e){}
+if(standalone)protect();
+
+const apply={
+  addGame:x=>{if(!D.games.some(g=>g.id===x.id))D.games.push(x)},
+  addReview:x=>{if(!D.reviews.some(r=>r.id===x.id))D.reviews.unshift(x)},
+  delReview:x=>{D.reviews=D.reviews.filter(r=>r.id!==x.id)},
+  addWant:x=>{if(!D.want.some(w=>w.player===x.player&&w.game_id===x.game_id))D.want.unshift(x)},
+  delWant:x=>{D.want=D.want.filter(w=>w.id!==x.id)}
+};
+function act(name,x){apply[name](x);if(live)D.queue.push({name,x});persist();protect();if(live)sync();status()}
+
+const strip=o=>{const{sample,...r}=o;return r};
+const TABLE={addGame:'games',addReview:'reviews',delReview:'reviews',addWant:'want_to_play',delWant:'want_to_play'};
+async function push({name,x}){
+  const t=SB.from(TABLE[name]);let res;
+  if(name==='addWant')res=await t.upsert(strip(x),{onConflict:'game_id,player',ignoreDuplicates:true});
+  else if(name.startsWith('add'))res=await t.insert(strip(x));
+  else if(name==='delWant')res=await t.delete().eq('game_id',x.game_id).eq('player',x.player);
+  else res=await t.delete().eq('id',x.id);
+  if(res.error)throw res.error;
+}
+function remap(oldId,newId){
+  D.games=D.games.filter(g=>g.id!==oldId);
+  for(const r of D.reviews)if(r.game_id===oldId)r.game_id=newId;
+  for(const w of D.want)if(w.game_id===oldId)w.game_id=newId;
+  for(const q of D.queue)if(q.x.game_id===oldId)q.x.game_id=newId;
+}
+let syncing=false,lastErr='';
+async function sync(){
+  if(!live||syncing)return;
+  if(!navigator.onLine){status();return}
+  syncing=true;status();
+  try{
+    while(D.queue.length){
+      const q=D.queue[0];
+      try{await push(q)}catch(e){
+        if(!e.code)throw e;
+        if(q.name==='addGame'&&e.code==='23505'){const{data,error}=await SB.from('games').select('*').eq('title',q.x.title).single();if(error)throw error;D.games.push(data);remap(q.x.id,data.id)}
+        else if(e.code!=='23505')toast("A change couldn't sync and was skipped: "+e.message);
+      }
+      D.queue.shift();persist();status();
+    }
+    const[g,r,w]=await Promise.all([
+      SB.from('games').select('*').order('title').limit(5000),
+      SB.from('reviews').select('*').order('created_at',{ascending:false}).limit(200),
+      SB.from('want_to_play').select('*').eq('player',S.player)]);
+    for(const x of[g,r,w])if(x.error)throw x.error;
+    if(!D.queue.length){D.games=g.data;D.reviews=r.data;D.want=w.data;D.syncedAt=nowISO();persist()}
+    lastErr='';
+  }catch(e){lastErr=e.message||String(e)}
+  syncing=false;status();render();
+  if(D.queue.length&&navigator.onLine&&!lastErr)sync();
+}
+function status(){
+  const p=$('#pill');let t='On this phone',c='';
+  if(live){if(!navigator.onLine){t='Offline';c='off'}else if(D.queue.length){t='Syncing '+D.queue.length;c='off'}else if(lastErr){t='Sync paused';c='off'}else if(syncing&&!D.syncedAt){t='Loading';c='off'}else{t='Synced';c='live'}}
+  p.textContent=t;p.className='pill '+c;
+  $('#srcnote').textContent=live?'':'Saved on this device.';
+}
+
+/* ---------- state ---------- */
+const S={page:'discover',sys:'All',genre:'All',player:load('gp-player','player_one')};
+const G=id=>D.games.find(g=>g.id===id);
+const allReviews=()=>D.reviews.map(r=>({...r,game:G(r.game_id)})).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+const myWant=()=>D.want.filter(w=>w.player===S.player).map(w=>({...w,game:G(w.game_id)})).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+const pending=id=>live&&D.queue.some(q=>q.x.id===id);
+const updateMe=()=>{$('#me').textContent='@'+S.player};
+
+/* ---------- pieces ---------- */
+const cart=g=>{const t=g?.title||'Unknown game',[a,b]=PALS[hash(t)%PALS.length],mono=t.replace(/[^A-Za-z0-9 ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('');
+  return `<div class="cart" style="background:linear-gradient(160deg,${a},${b})"><span class="mono">${esc(mono)}</span><div class="cs">${(g?.platforms||[]).map(p=>`<span>${esc(p)}</span>`).join('')}</div><div class="ct">${esc(t)}</div></div>`};
+const stars=n=>`<span class="stars" aria-label="${n} out of 5 stars">${'★'.repeat(n)}<b>${'★'.repeat(5-n)}</b></span>`;
+const sysTag=p=>`<span class="tag" style="--c:${SYS_C[p]||'#888'}"><i></i>${esc(p)}</span>`;
+const genreTag=g=>g?`<span class="tag">${esc(g)}</span>`:'';
+const waitTag=id=>pending(id)?'<span class="tag wait">Waiting to sync</span>':'';
+const pass=(sys,g)=>(S.sys==='All'||sys===S.sys||(!sys&&g?.platforms?.includes(S.sys)))&&(S.genre==='All'||g?.genre===S.genre);
+const filters=()=>`<div class="filters" role="group" aria-label="Filter by system and genre">
+  ${['All',...SYSTEMS].map(s=>`<button class="chip ${S.sys===s?'on':''}" data-sys="${s}" style="--c:${SYS_C[s]||'var(--muted)'}">${s==='All'?'All systems':`<i></i>${s}`}</button>`).join('')}
+  <select id="genreSel" aria-label="Genre"><option value="All">All genres</option>${GENRES.map(g=>`<option ${S.genre===g?'selected':''}>${g}</option>`).join('')}</select></div>`;
+const saved=id=>D.want.some(w=>w.player===S.player&&w.game_id===id);
+const wantBtn=(id,p,cls='sm')=>saved(id)?`<button class="${cls}" disabled>Saved ✓</button>`:`<button class="${cls}" data-want="${esc(id)}" data-p="${esc(p||'')}">+ Want to Play</button>`;
+const reviewCard=(r,mine)=>`<article class="card">${cart(r.game)}<div>
+  <h3>${esc(r.game?.title||'Unknown game')}</h3>${stars(r.rating)}
+  <div class="tags">${sysTag(r.platform)}${genreTag(r.game?.genre)}${r.hours?`<span class="tag">${esc(r.hours)} hrs</span>`:''}${waitTag(r.id)}</div>
+  ${r.notes?`<p class="note">${esc(r.notes)}</p>`:''}
+  <div class="by">${mine?'':'@'+esc(r.player)+' · '}${ago(r.created_at)}</div>
+  <div class="cardacts">${mine?`<button class="sm" data-del="${esc(r.id)}">Delete</button>`:(r.player===S.player?'':wantBtn(r.game_id,r.platform))}</div></div></article>`;
+const loading=()=>live&&!D.syncedAt&&!D.reviews.length;
+
+/* ---------- pages ---------- */
+function renderDiscover(){
+  const all=allReviews(),list=all.filter(r=>pass(r.platform,r.game)),f=all[0];
+  $('#band').innerHTML=f?`<div class="hero">${cart(f.game)}<div><div class="kick">Just rated by @${esc(f.player)} · ${ago(f.created_at)}</div>
+    <h1>${esc(f.game?.title||'Unknown game')}</h1><div class="bigstars" style="margin-top:8px">${stars(f.rating)}</div>
+    ${f.notes?`<p>“${esc(f.notes)}”</p>`:''}<div class="meta">${esc(f.platform)}${f.game?.genre?' · '+esc(f.game.genre):''}${f.hours?` · ${esc(f.hours)} hours played`:''}</div>
+    <div class="acts">${f.player===S.player?'':wantBtn(f.game_id,f.platform,'')}<button class="ghost" data-rate="${esc(f.game_id)}">Rate it yourself</button></div></div></div>`
+    :`<div class="hero solo"><div><h1>Discover</h1><p>${loading()?'Loading the latest ratings…':'No ratings yet. Be the first to rate a game.'}</p><div class="acts"><button data-rateany>Rate a game</button></div></div></div>`;
+  const players=new Set(all.map(r=>r.player)).size;
+  const sub=live?`${all.length} reviews from ${players} player${players===1?'':'s'}`:`${all.length} review${all.length===1?'':'s'} saved on this phone`;
+  $('#view').innerHTML=`<div class="sechead"><h2>Newest ratings</h2><span class="count">${sub}</span></div>${filters()}
+    ${list.length?`<div class="grid">${list.map(r=>reviewCard(r,false)).join('')}</div>`:`<div class="empty">${loading()?'Loading…':all.length?'No ratings match these filters yet.':'Nothing here yet.'}</div>`}`;
+}
+function renderWant(){
+  const want=myWant(),list=want.filter(w=>pass(w.platform,w.game));
+  const bySys=SYSTEMS.map(s=>[s,want.filter(w=>w.platform===s).length]),max=Math.max(1,...bySys.map(x=>x[1]));
+  $('#band').innerHTML=`<div class="hero split"><div><div class="kick">Your backlog, @${esc(S.player)}</div>
+    <h1>Want to Play</h1><p>${want.length?`${want.length} game${want.length===1?'':'s'} waiting. When you finish one, rate it and it moves to your reviews.`:'Save games you are curious about from Discover, or search the database.'}</p>
+    <div class="acts"><button data-addwant>+ Add a game</button></div></div>
+    ${want.length?`<div class="bars">${bySys.map(([s,n])=>`<div class="bar" style="--c:${n?'#fff':'rgba(255,255,255,.2)'}"><span>${s}</span><div style="width:${Math.max(4,n/max*100)}%"></div><span>${n}</span></div>`).join('')}</div>`:''}</div>`;
+  $('#view').innerHTML=`<div class="sechead"><h2>Saved games</h2><span class="count">${list.length} shown</span></div>${filters()}
+    ${list.length?`<div class="grid">${list.map(w=>`<article class="card">${cart(w.game)}<div><h3>${esc(w.game?.title||'Unknown game')}</h3>
+      <div class="tags">${w.platform?sysTag(w.platform):''}${genreTag(w.game?.genre)}${w.game?.release_year?`<span class="tag">${esc(w.game.release_year)}</span>`:''}${waitTag(w.id)}</div>
+      ${w.note?`<p class="note">${esc(w.note)}</p>`:''}<div class="by">Saved ${ago(w.created_at)}</div>
+      <div class="cardacts"><button class="sm pri" data-rate="${esc(w.game_id)}" data-p="${esc(w.platform||'')}">Played it: rate</button><button class="sm" data-unwant="${esc(w.id)}">Remove</button></div></div></article>`).join('')}</div>`
+    :`<div class="empty">Nothing saved${want.length?' for these filters':''} yet.</div>`}`;
+}
+function renderMine(){
+  const mine=allReviews().filter(r=>r.player===S.player),list=mine.filter(r=>pass(r.platform,r.game));
+  const avg=mine.length?(mine.reduce((a,r)=>a+r.rating,0)/mine.length).toFixed(1):'–';
+  const hrs=mine.reduce((a,r)=>a+(+r.hours||0),0);
+  const bySys=SYSTEMS.map(s=>[s,mine.filter(r=>r.platform===s).length]),max=Math.max(1,...bySys.map(x=>x[1]));
+  const top=[...mine].sort((a,b)=>b.rating-a.rating||new Date(b.created_at)-new Date(a.created_at))[0];
+  $('#band').innerHTML=top?`<div class="hero">${cart(top.game)}<div><div class="kick">Your top-rated game</div><h1>${esc(top.game?.title||'Unknown game')}</h1>
+    <div class="bigstars" style="margin-top:8px">${stars(top.rating)}</div>${top.notes?`<p>“${esc(top.notes)}”</p>`:''}
+    <div class="acts"><button data-rateany>Rate another game</button></div></div></div>`
+    :`<div class="hero solo"><div><div class="kick">@${esc(S.player)}</div><h1>My Reviews</h1><p>You haven't rated anything as @${esc(S.player)} yet.</p><div class="acts"><button data-rateany>Rate your first game</button></div></div></div>`;
+  $('#view').innerHTML=`<div class="stats"><div class="stat"><b>${mine.length}</b><span>games rated</span></div><div class="stat"><b>${avg}</b><span>average stars</span></div><div class="stat"><b>${hrs}</b><span>hours logged</span></div>
+    <div class="stat wide"><div class="bars">${bySys.map(([s,n])=>`<div class="bar" style="--c:${SYS_C[s]}"><span>${s}</span><div style="width:${Math.max(3,n/max*100)}%;opacity:${n?1:.25}"></div><span>${n}</span></div>`).join('')}</div></div></div>
+    <div class="sechead"><h2>Your reviews</h2><span class="count">${list.length} shown</span></div>${filters()}
+    ${list.length?`<div class="grid">${list.map(r=>reviewCard(r,true)).join('')}</div>`:`<div class="empty">No reviews here yet.</div>`}`;
+}
+function render(){
+  document.body.dataset.page=S.page;
+  document.querySelectorAll('#topnav a,#tabbar a').forEach(a=>{const on=a.getAttribute('href')==='#'+S.page;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  ({discover:renderDiscover,want:renderWant,mine:renderMine})[S.page]();
+}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2800)}
+
+/* ---------- rate / save sheet ---------- */
+const R={mode:'review',game:null,newTitle:'',rating:0,res:[]};
+$('#ngGenre').innerHTML=GENRES.map(g=>`<option>${g}</option>`).join('');
+$('#ngSys').innerHTML=SYSTEMS.map(s=>`<label><input type="checkbox" value="${s}">${s}</label>`).join('');
+$('#starin').innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-star="${i}" aria-label="${i} star${i>1?'s':''}">★</button>`).join('');
+function drawStars(h){$('#starin').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('lit',i<(h||R.rating));b.setAttribute('aria-pressed',i+1===R.rating)})}
+function setPlatforms(list,pref){const opts=list&&list.length?list:SYSTEMS;$('#plat').innerHTML=`<option value="">Choose…</option>`+opts.map(s=>`<option ${s===pref?'selected':''}>${s}</option>`).join('')}
+function pick(g,pref){R.game=g;R.newTitle='';$('#q').value='';$('#sugg').innerHTML='';$('#q').parentElement.hidden=true;$('#newGame').hidden=true;
+  $('#picked').hidden=false;$('#picked').innerHTML=`${cart(g)}<div><b>${esc(g.title)}</b><div class="tags">${genreTag(g.genre)}${(g.platforms||[]).map(sysTag).join('')}</div></div><button type="button" class="sm" id="change">Change</button>`;
+  setPlatforms(g.platforms,pref||(g.platforms?.length===1?g.platforms[0]:''));}
+function unpick(focus){R.game=null;R.newTitle='';$('#picked').hidden=true;$('#newGame').hidden=true;$('#q').parentElement.hidden=false;setPlatforms(null);if(focus)$('#q').focus()}
+function openDlg(mode,game,pref){
+  R.mode=mode;R.rating=0;$('#form').reset();$('#err').textContent='';$('#sugg').innerHTML='';unpick(false);drawStars();
+  const rev=mode==='review';$('#dTitle').textContent=rev?'Rate a game':'Save to Want to Play';$('#submit').textContent=rev?'Post review':'Save game';
+  $('#ratingWrap').hidden=!rev;$('#hoursWrap').hidden=!rev;
+  $('#notesLbl').textContent=rev?'Review notes':'Why you want to play it (optional)';
+  $('#platLbl').textContent=rev?'System you played on':'System you plan to play on';
+  const d=$('#dlg');if(!d.open)d.showModal();if(game)pick(game,pref);else if(matchMedia('(hover:hover)').matches)$('#q').focus();
+}
+async function search(q){
+  const ql=q.toLowerCase();let res=D.games.filter(g=>g.title.toLowerCase().includes(ql));
+  if(live&&navigator.onLine){try{const{data,error}=await SB.from('games').select('*').ilike('title','%'+q.replace(/[%_\\]/g,'')+'%').limit(12);
+    if(!error){for(const g of data)if(!D.games.some(x=>x.id===g.id))D.games.push(g);res=data.concat(res.filter(x=>!data.some(d=>d.id===x.id)))}}catch(e){}}
+  const rank=g=>g.title.toLowerCase().startsWith(ql)?0:1;
+  return res.sort((a,b)=>rank(a)-rank(b)||a.title.localeCompare(b.title)).slice(0,8);
+}
+let st,qn=0;
+$('#q').addEventListener('input',e=>{clearTimeout(st);const q=e.target.value.trim();if(!q){$('#sugg').innerHTML='';return}
+  st=setTimeout(async()=>{const n=++qn;const res=await search(q);if(n!==qn)return;R.res=res;
+    const exact=res.some(g=>g.title.toLowerCase()===q.toLowerCase());
+    $('#sugg').innerHTML=`<div class="sugg">${res.map((g,i)=>`<button type="button" data-pick="${i}">${cart(g)}<span>${esc(g.title)}<small>${esc(g.genre)} · ${esc((g.platforms||[]).join(', '))}${g.release_year?' · '+esc(g.release_year):''}</small></span></button>`).join('')}
+      ${exact?'':`<button type="button" data-new><span class="cart" style="background:var(--panel);color:var(--ink);display:grid;place-items:center;font-size:20px">+</span><span>Add “${esc(q)}” to the database<small>Not listed? Add it with a genre and systems.</small></span></button>`}</div>`;},180)});
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+$('#dlg').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.pick!==undefined)pick(R.res[+t.dataset.pick]);
+  else if(t.hasAttribute('data-new')){R.newTitle=$('#q').value.trim().slice(0,120);$('#sugg').innerHTML='';$('#newGame').hidden=false;$('#picked').hidden=false;$('#q').parentElement.hidden=true;
+    $('#picked').innerHTML=`${cart({title:R.newTitle})}<div><b>${esc(R.newTitle)}</b><div class="by">New game: pick its genre and systems below</div></div><button type="button" class="sm" id="change">Change</button>`}
+  else if(t.id==='change')unpick(true);
+  else if(t.dataset.star){R.rating=+t.dataset.star;drawStars()}
+  else if(t.hasAttribute('data-close'))$('#dlg').close();
+});
+$('#starin').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest('[data-star]');if(b)drawStars(+b.dataset.star)});
+$('#starin').addEventListener('pointerleave',()=>drawStars());
+$('#ngSys').addEventListener('change',()=>{const p=[...$('#ngSys').querySelectorAll('input:checked')].map(i=>i.value);setPlatforms(p.length?p:null,$('#plat').value)});
+$('#form').addEventListener('submit',e=>{
+  e.preventDefault();const err=$('#err');err.textContent='';
+  if(!R.game&&!R.newTitle)return err.textContent='Search for a game and pick one (or add it).';
+  const platform=$('#plat').value;
+  if(R.mode==='review'&&!platform)return err.textContent='Choose the system you played on.';
+  if(R.mode==='review'&&!R.rating)return err.textContent='Tap the stars to give a rating.';
+  let g=R.game;
+  if(!g){const plats=[...$('#ngSys').querySelectorAll('input:checked')].map(i=>i.value);if(!plats.length)return err.textContent='Pick at least one system for the new game.';
+    g=D.games.find(x=>x.title.toLowerCase()===R.newTitle.toLowerCase());
+    if(!g){const yr=parseInt($('#ngYear').value,10);g={id:uuid(),title:R.newTitle,genre:$('#ngGenre').value,platforms:plats,release_year:yr>1950&&yr<2100?yr:null};act('addGame',g)}}
+  const notes=$('#notes').value.trim();
+  if(R.mode==='review'){const h=parseInt($('#hours').value,10);
+    act('addReview',{id:uuid(),game_id:g.id,player:S.player,platform,rating:R.rating,notes,hours:h>=0?h:null,created_at:nowISO()});
+    const w=D.want.find(x=>x.player===S.player&&x.game_id===g.id);if(w)act('delWant',{id:w.id,game_id:w.game_id,player:w.player});
+    toast(`Rated ${g.title} ${R.rating}★${w?', removed from Want to Play':''}`)}
+  else{act('addWant',{id:uuid(),game_id:g.id,player:S.player,platform:platform||null,note:notes,created_at:nowISO()});toast(`Saved ${g.title} to Want to Play`)}
+  $('#dlg').close();render();
+});
+
+/* ---------- settings sheet ---------- */
+let installEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+function fillSettings(){
+  $('#player').value=S.player;$('#setErr').textContent='';
+  $(wantLive?'#modeSb':'#modeLocal').checked=true;$('#sbUrl').value=cfg.url||'';$('#sbKey').value=cfg.key||'';
+  $('#sbFields').hidden=!$('#modeSb').checked;
+  const mineN=D.reviews.filter(r=>r.player===S.player).length,wantN=D.want.filter(w=>w.player===S.player).length;
+  let info;
+  if(live)info=`Shared through Supabase and kept on this phone so it works offline. ${D.syncedAt?'Last synced '+ago(D.syncedAt)+'.':'Not synced yet.'} ${D.queue.length?D.queue.length+' change'+(D.queue.length===1?'':'s')+' waiting to sync.':'Nothing waiting to sync.'}${lastErr?' Last sync error: '+lastErr:''}`;
+  else if(wantLive)info=`Supabase is set up, but it can't be reached from here (this preview can't connect to outside sites). Your data is being saved on this device instead.`;
+  else info=`Your ${mineN} review${mineN===1?'':'s'} and ${wantN} saved game${wantN===1?'':'s'} are stored on this device and stay between visits. Clearing your browser's website data would erase them, so keep a backup file.`;
+  if(guarded)info+=' The phone has been asked to keep this data safe from automatic cleanup.';
+  $('#storeInfo').textContent=info;
+  $('#backupSec').hidden=framed;$('#installSec').hidden=framed;
+  $('#installBtn').hidden=!installEvt||standalone;
+  $('#installInfo').textContent=standalone?'GoodPlays is installed. It opens full screen and works offline.':installEvt?'Install it like an app: it opens full screen from your home screen and works offline.':iOS?'In Safari, tap the Share button, then choose “Add to Home Screen”.':'Open your browser menu and choose “Install app” or “Add to Home screen”.';
+  $('#sampleSec').hidden=live||!D.reviews.some(r=>r.sample)&&!D.want.some(w=>w.sample);
+  $('#clearSample').textContent='Remove sample reviews';delete $('#clearSample').dataset.armed;
+}
+const openSettings=()=>{fillSettings();$('#setDlg').showModal()};
+$('#setForm').addEventListener('change',e=>{if(e.target.name==='mode')$('#sbFields').hidden=!$('#modeSb').checked});
+$('#setDlg').addEventListener('click',e=>{if(e.target.closest('[data-close]'))$('#setDlg').close()});
+$('#setForm').addEventListener('submit',e=>{
+  e.preventDefault();const err=$('#setErr');err.textContent='';
+  const name=$('#player').value.trim().replace(/\s+/g,'_').slice(0,30)||'player_one';
+  const changed=name!==S.player;S.player=name;save('gp-player',name);updateMe();
+  if($('#modeSb').checked){const url=$('#sbUrl').value.trim().replace(/\/+$/,''),key=$('#sbKey').value.trim();
+    if(!/^https:\/\/\S+$/.test(url)||key.length<20)return err.textContent='Paste both the Project URL (starting with https://) and the anon public key.';
+    if(url!==cfg.url||key!==cfg.key){save('gp-supabase',{url,key});location.reload();return}}
+  else if(wantLive){save('gp-supabase',{url:'',key:''});location.reload();return}
+  $('#setDlg').close();if(changed&&live)sync();render();
+});
+$('#clearSample').addEventListener('click',e=>{const b=e.currentTarget;
+  if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Tap again to remove';return}
+  D.reviews=D.reviews.filter(r=>!r.sample);D.want=D.want.filter(w=>!w.sample);persist();fillSettings();render();toast('Sample reviews removed');});
+$('#installBtn').addEventListener('click',async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;fillSettings()});
+const localDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+$('#exportBtn').addEventListener('click',async()=>{
+  const reviews=live?D.reviews.filter(r=>r.player===S.player):D.reviews,want=D.want;
+  const ids=new Set([...reviews,...want].map(x=>x.game_id));
+  const data={app:'GoodPlays',version:2,exported_at:nowISO(),player:S.player,games:D.games.filter(g=>ids.has(g.id)),reviews,want};
+  const name=`goodplays-backup-${localDate()}.json`,blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+  try{const file=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'GoodPlays backup'});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Backup file saved');
+});
+$('#importFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const j=JSON.parse(await f.text());if(j.app!=='GoodPlays'||!Array.isArray(j.reviews))throw new Error("that isn't a GoodPlays backup file");
+    const ids=new Map();let n=0;
+    for(const g of j.games||[]){if(!g?.id||!g.title)continue;
+      const ex=D.games.find(x=>x.id===g.id)||D.games.find(x=>x.title.toLowerCase()===String(g.title).toLowerCase());
+      if(ex){ids.set(g.id,ex.id);continue}
+      const ng={id:String(g.id),title:String(g.title).slice(0,120),genre:GENRES.includes(g.genre)?g.genre:'Action',platforms:(g.platforms||[]).filter(p=>SYSTEMS.includes(p)),release_year:+g.release_year||null};act('addGame',ng);ids.set(g.id,ng.id)}
+    for(const r of j.reviews){if(!r?.id||D.reviews.some(x=>x.id===r.id)||!ids.has(r.game_id)||!SYSTEMS.includes(r.platform))continue;
+      act('addReview',{id:String(r.id),game_id:ids.get(r.game_id),player:String(r.player||S.player).slice(0,30),platform:r.platform,rating:Math.min(5,Math.max(1,+r.rating|0)),notes:String(r.notes||''),hours:r.hours==null?null:Math.max(0,+r.hours|0),created_at:r.created_at||nowISO()});n++}
+    for(const w of j.want||[]){if(!w?.id||!ids.has(w.game_id)||D.want.some(x=>x.id===w.id||(x.player===w.player&&x.game_id===ids.get(w.game_id))))continue;
+      act('addWant',{id:String(w.id),game_id:ids.get(w.game_id),player:String(w.player||S.player).slice(0,30),platform:SYSTEMS.includes(w.platform)?w.platform:null,note:String(w.note||''),created_at:w.created_at||nowISO()});n++}
+    fillSettings();render();toast(`Restored ${n} item${n===1?'':'s'}`);
+  }catch(x){$('#setErr').textContent='Could not restore: '+x.message}
+});
+
+/* ---------- page actions ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.closest('dialog'))return;
+  const d=b.dataset;
+  if(d.sys){S.sys=d.sys;render()}
+  else if(d.want){if(!saved(d.want))act('addWant',{id:uuid(),game_id:d.want,player:S.player,platform:d.p||null,note:'',created_at:nowISO()});toast(`Saved ${G(d.want)?.title||'game'} to Want to Play`);render()}
+  else if(d.unwant){const w=D.want.find(x=>x.id===d.unwant);if(w)act('delWant',{id:w.id,game_id:w.game_id,player:w.player});toast('Removed from Want to Play');render()}
+  else if(d.del){if(d.armed){act('delReview',{id:d.del});toast('Review deleted');render()}else{d.armed=1;b.textContent='Tap again to delete'}}
+  else if(d.rate!==undefined)openDlg('review',G(d.rate),d.p);
+  else if(b.hasAttribute('data-addwant'))openDlg('want');
+  else if(b.hasAttribute('data-rateany'))openDlg('review');
+  else if(b.hasAttribute('data-settings'))openSettings();
+});
+document.addEventListener('change',e=>{if(e.target.id==='genreSel'){S.genre=e.target.value;render()}});
+addEventListener('online',sync);
+addEventListener('offline',status);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+setInterval(()=>{if(document.visibilityState==='visible')sync()},60000);
+if(!framed&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+const route=()=>{const h=location.hash.slice(1);S.page=['discover','want','mine'].includes(h)?h:'discover';render();scrollTo(0,0)};
+addEventListener('hashchange',route);
+S.page=['discover','want','mine'].includes(location.hash.slice(1))?location.hash.slice(1):'discover';
+updateMe();status();render();sync();
+}
+</script>
